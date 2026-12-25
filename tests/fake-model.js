@@ -15,6 +15,11 @@ function decide(text, today) {
   const [start, end] = text.match(/\d{2}:\d{2}/g) ?? [];
 
   if (text.includes('查詢')) return { tool: 'list_bookings', input: { ...(date && { date }), ...(room && { room }) } };
+  const endDateText = text.match(/\d{4}-\d{2}-\d{2}|今天|明天/g)?.[1];
+  if (room && date && start && end && endDateText) {
+    const endDate = { 今天: today, 明天: today && nextDay(today) }[endDateText] ?? endDateText;
+    return { tool: 'propose_booking', input: { room, date, start, endDate, end } };
+  }
   if (room && date && start && end) {
     const title = text.split(room)[1].trim();
     return { tool: 'propose_booking', input: { room, date, start, end, ...(title && { title }) } };
