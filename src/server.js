@@ -76,7 +76,6 @@ export function createApp({ store, model, now = () => new Date() }) {
     const booking = pending.get(id);
     if (!booking) throw new HttpError(404, '找不到這個提案，可能已確認或已失效，請重新預約');
     pending.delete(id);
-    const result = store.addBooking(booking, now());
     if (!result.ok) throw new HttpError(409, result.error);
     return { booking: result.booking };
   }
