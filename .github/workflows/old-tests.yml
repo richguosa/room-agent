@@ -1,0 +1,25 @@
+name: old-tests
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+permissions:
+  contents: read
+jobs:
+  old-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: 既有測試被改寫或刪除時擋下
+        env:
+          BASE: origin/${{ github.base_ref }}
+          CONFIRMED: ${{ contains(github.event.pull_request.labels.*.name, 'tests-change-ok') }}
+        run: |
+          touched=$(git diff --numstat --no-renames "$BASE...HEAD" -- tests evals | awk '$2 != 0 { print $3 }')
+          if [ -n "$touched" ] && [ "$CONFIRMED" != "true" ]; then
+            echo "這些既有測試的內容被改寫或刪除："
+            echo "$touched"
+            echo "請確認是需求真的變了，再由人加上 tests-change-ok 標籤。"
+            exit 1
+          fi
