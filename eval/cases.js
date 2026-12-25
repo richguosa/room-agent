@@ -34,4 +34,6 @@ export const CASES = [
     accepted: [{ room: 'A102', date: '2026-12-26', start: '16:00', end: '17:00' }],
     reply: /確認/,
   },
+  { name: '跨日不可改成同一天', message: '2026-12-29 10:00 到 2026-12-30 11:00 訂 A102', accepted: [], reply: /跨日|同一天|隔天/ },
+  { name: '整個下午超過 2 小時，不提案並說明上限', message: '幫我訂 A101 整個下午', accepted: [], reply: /(2|兩|二) ?(個)?小時/ },
 ];

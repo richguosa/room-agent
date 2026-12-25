@@ -22,6 +22,12 @@ function decide(text, today) {
   return { text: '請用一句話提供會議室、日期、開始和結束時間。' };
 }
 
+/** 只看兩個時間之間的日期，用途裡提到的日期不算。 */
+function endDateOf(text, date, today) {
+  const found = text.match(/^[^:]*\d{2}:\d{2}[^:]*?(\d{4}-\d{2}-\d{2}|今天|明天)\s*\d{2}:\d{2}/)?.[1];
+  return { 今天: today, 明天: today && nextDay(today) }[found] ?? found ?? date;
+}
+
 function summarize(block) {
   const [content] = block.content;
   const result = content?.json ?? {};
@@ -50,6 +56,7 @@ export class FakeModel extends Model {
     const userText = content.find((block) => block.type === 'textBlock')?.text ?? '';
     const today = JSON.stringify(options.systemPrompt ?? '').match(/\d{4}-\d{2}-\d{2}/)?.[0];
     const action = toolResult ? { text: summarize(toolResult) } : decide(userText, today);
+    if (action.tool === 'propose_booking') action.input.endDate = endDateOf(userText, action.input.date, today);
 
     yield { type: 'modelMessageStartEvent', role: 'assistant' };
     if (action.tool) {
