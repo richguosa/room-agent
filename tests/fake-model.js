@@ -15,16 +15,17 @@ function decide(text, today) {
   const [start, end] = text.match(/\d{2}:\d{2}/g) ?? [];
 
   if (text.includes('查詢')) return { tool: 'list_bookings', input: { ...(date && { date }), ...(room && { room }) } };
-  const endDateText = text.match(/\d{4}-\d{2}-\d{2}|今天|明天/g)?.[1];
-  if (room && date && start && end && endDateText) {
-    const endDate = { 今天: today, 明天: today && nextDay(today) }[endDateText] ?? endDateText;
-    return { tool: 'propose_booking', input: { room, date, start, endDate, end } };
-  }
   if (room && date && start && end) {
     const title = text.split(room)[1].trim();
     return { tool: 'propose_booking', input: { room, date, start, end, ...(title && { title }) } };
   }
   return { text: '請用一句話提供會議室、日期、開始和結束時間。' };
+}
+
+/** 只看兩個時間之間的日期，用途裡提到的日期不算。 */
+function endDateOf(text, date, today) {
+  const found = text.match(/^[^:]*\d{2}:\d{2}[^:]*?(\d{4}-\d{2}-\d{2}|今天|明天)\s*\d{2}:\d{2}/)?.[1];
+  return { 今天: today, 明天: today && nextDay(today) }[found] ?? found ?? date;
 }
 
 function summarize(block) {
@@ -55,6 +56,7 @@ export class FakeModel extends Model {
     const userText = content.find((block) => block.type === 'textBlock')?.text ?? '';
     const today = JSON.stringify(options.systemPrompt ?? '').match(/\d{4}-\d{2}-\d{2}/)?.[0];
     const action = toolResult ? { text: summarize(toolResult) } : decide(userText, today);
+    if (action.tool === 'propose_booking') action.input.endDate = endDateOf(userText, action.input.date, today);
 
     yield { type: 'modelMessageStartEvent', role: 'assistant' };
     if (action.tool) {

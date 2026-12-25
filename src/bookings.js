@@ -48,7 +48,6 @@ export function checkBooking(input, existing, now) {
   const { room, date, start, end } = input ?? {};
   if (!ROOMS.includes(room)) return reject(`沒有這間會議室，可預約：${ROOMS.join('、')}`);
   if (!isValidDate(date)) return reject('日期無效，格式應為 YYYY-MM-DD');
-  if (input.endDate && input.endDate !== date) return reject('不能跨日，開始和結束必須在同一天');
   if (!isValidTime(start) || !isValidTime(end)) return reject('時間無效，格式應為 HH:MM（00:00 到 23:59）');
   if (start >= end) return reject('結束時間必須晚於開始時間，且不能跨日');
 

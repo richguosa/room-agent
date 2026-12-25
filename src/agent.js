@@ -44,10 +44,12 @@ export function createTools({ listBookings, propose }) {
         date: z.string().describe('YYYY-MM-DD'),
         start: z.string().describe('開始時間，24 小時制 HH:MM'),
         end: z.string().describe('結束時間，24 小時制 HH:MM'),
-        endDate: z.string().optional().describe('結束日期 YYYY-MM-DD，使用者說的結束日期和開始不同天時必填'),
+        endDate: z.string().describe('結束日期 YYYY-MM-DD，沒有跨日就和 date 相同'),
         title: z.string().optional().describe('會議用途'),
       }),
-      callback: (input) => propose(input),
+      // endDate 必填，模型才不會悄悄把跨日改成同一天。
+      callback: ({ endDate, ...input }) =>
+        endDate === input.date ? propose(input) : { ok: false, error: '不能跨日，開始和結束必須在同一天' },
     }),
   ];
 }
